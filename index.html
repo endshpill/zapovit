@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Заповіт митця</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+<style>
+  :root{
+    --black:#000;--white:#fff;--muted:#6b6b6b;--line:#e2e2e2;--line-strong:#000;--accent-bg:#f4f4f2;--maxw:720px;
+    font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;color:#000}
+  #root{min-height:100vh;display:flex;flex-direction:column}
+  .shell{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .topbar{border-bottom:1px solid #000;padding:18px 0}
+  .topbar .shell{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+  .brand{font-weight:800;letter-spacing:.02em;font-size:15px;text-transform:uppercase}
+  .brand .slash{color:var(--muted);margin:0 8px;font-weight:400}
+  .topbar .sub{font-size:12px;color:var(--muted)}
+  .main{flex:1;padding:40px 0 80px}
+  .foot{border-top:1px solid var(--line);padding:20px 0;font-size:12px;color:var(--muted)}
+  .hero h1{font-size:clamp(34px,6vw,60px);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:0 0 24px}
+  .hero p.lead{font-size:18px;line-height:1.5;max-width:560px;margin:0 0 16px}
+  .hero .note{font-size:13px;color:var(--muted);max-width:560px;margin:0 0 36px}
+  .steps-list{list-style:none;padding:0;margin:0 0 40px;border-top:1px solid var(--line)}
+  .steps-list li{display:flex;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .steps-list .idx{font-variant-numeric:tabular-nums;color:var(--muted);min-width:28px}
+  .pbar-wrap{margin-bottom:28px}
+  .pbar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
+  .pbar-top .cur{color:#000;font-weight:700}
+  .pbar{height:3px;background:var(--line);position:relative}
+  .pbar span{position:absolute;left:0;top:0;bottom:0;background:#000}
+  .step-head{margin-bottom:24px}
+  .step-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+  .step-head h2{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.01em;margin:0 0 10px;line-height:1.1}
+  .step-head p{font-size:13px;color:var(--muted);line-height:1.5;margin:0;max-width:620px}
+  .field{margin-bottom:22px}
+  .field>label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;line-height:1.4}
+  .field .hint{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+  .field input[type=text],.field textarea{width:100%;border:none;border-bottom:1px solid #000;background:transparent;font:inherit;font-size:15px;padding:8px 0;color:#000;border-radius:0}
+  .field textarea{border:1px solid #000;padding:10px 12px;min-height:90px;resize:vertical;line-height:1.45}
+  .field input:focus{outline:none;box-shadow:0 1px 0 0 #000}
+  .field textarea:focus{outline:none;box-shadow:inset 0 0 0 1px #000}
+  .radio{display:flex;gap:22px;flex-wrap:wrap;margin-top:4px}
+  .radio label{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+  .radio input{width:16px;height:16px;accent-color:#000}
+  .note-box{background:var(--accent-bg);border:1px solid var(--line);padding:12px 14px;font-size:12px;line-height:1.5;margin-bottom:22px;color:#333}
+  .person{border:1px solid var(--line);padding:14px 16px;margin-bottom:14px}
+  .person-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .person-top .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .person .field{margin-bottom:14px}
+  .btn{font:inherit;font-size:14px;font-weight:600;padding:12px 22px;border:1px solid #000;background:#fff;color:#000;cursor:pointer;border-radius:0;transition:background .12s,color .12s}
+  .btn:hover{background:#000;color:#fff}
+  .btn.primary{background:#000;color:#fff}.btn.primary:hover{background:#222}
+  .btn.small{padding:7px 14px;font-size:13px}
+  .btn.link{border:none;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+  .btn.link:hover{background:none;color:var(--muted)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .nav-row{display:flex;justify-content:space-between;gap:16px;margin-top:36px;padding-top:22px;border-top:1px solid #000}
+  .review{border-top:1px solid #000}
+  .review .rc{border-bottom:1px solid var(--line);padding:16px 0}
+  .review .rc h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;color:var(--muted)}
+  .review .qa{font-size:13px;line-height:1.5;margin-bottom:8px}
+  .review .qa .q{color:var(--muted)}
+  .review .qa .a{white-space:pre-wrap}
+  .review .empty{color:var(--muted);font-style:italic;font-size:13px}
+  .callout{background:var(--accent-bg);border:1px solid var(--line);padding:16px 18px;font-size:13px;line-height:1.55;margin-bottom:28px}
+  .actions-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .chip{font-size:11px;font-weight:700;color:#000;border:1px solid #000;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .hero-progress{margin:0 0 32px;max-width:560px}
+  .hero-progress .lbl{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
+  .hero-progress .lbl b{color:#000}
+  .bar{height:6px;background:var(--line);position:relative;border:1px solid #000}
+  .bar span{position:absolute;left:0;top:0;bottom:0;background:#000;transition:width .3s ease}
+  .steps-list li{cursor:pointer}
+  .steps-list li:hover .ttl{text-decoration:underline;text-underline-offset:3px}
+  .steps-list .tick{margin-left:auto;font-size:13px;color:#000;font-weight:700}
+  .steps-list .tick.todo{color:var(--line)}
+  .steps-list li.done .idx{color:#000}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#000;color:#fff;font-size:13px;font-weight:600;padding:12px 20px;border-radius:0;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .draft-banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--accent-bg);border:1px solid #000;padding:12px 16px;font-size:13px;margin-bottom:28px}
+  .draft-banner .da{display:flex;gap:8px;flex-wrap:wrap}
+  .save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .save-hint{font-size:12px;color:var(--muted)}
+  .cong{background:var(--accent-bg);border:1px solid #000;padding:14px 16px;font-size:14px;font-weight:600;margin-bottom:24px}
+  .dlcount{font-size:13px;color:var(--muted);margin:0 0 28px}
+  .dlcount b{color:#000;font-variant-numeric:tabular-nums}
+  .term{border-bottom:1px dotted #000;cursor:help;position:relative}
+  .term:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 8px);background:#000;color:#fff;padding:9px 11px;font-size:12px;font-weight:400;font-style:normal;line-height:1.45;letter-spacing:normal;text-transform:none;width:max-content;max-width:300px;white-space:normal;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .term:hover::before{content:"";position:absolute;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:#000;z-index:61}
+  @media(max-width:560px){.term:hover::after{max-width:220px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict";
+
+/* =========================================================================
+   СХЕМА АНКЕТИ - єдине джерело правди.
+   Кожен розділ: {title, kicker, desc?, q:[...]}
+   Кожне питання: {k:key, t:"short"|"long"|"radio"|"note", l:label, hint?, opts?}
+   "note" - інформаційний блок (без введення), використовує поле l як текст.
+   ========================================================================= */
+var SECTIONS = [
+  {
+    title:"Загальна інформація", kicker:"Про авторку чи автора",
+    q:[
+      {k:"fullName", t:"short", l:"Ваше повне ім'я відповідно до документів (прізвище, ім'я та по батькові).", p:"Напр.: Коваленко Олена Іванівна"},
+      {k:"birthDate", t:"short", l:"Дата народження.", p:"Напр.: 12 травня 1980 р."},
+      {k:"residence", t:"short", l:"Місце проживання (населений пункт, повна адреса).", p:"Напр.: м. Київ, вул. Прикладна, 1, кв. 2"},
+      {k:"pseudonym", t:"short", l:"Ім'я, творчий псевдонім або варіант написання, під яким ви бажаєте бути згаданим у публічних та офіційних матеріалах.", p:"Напр.: Olena K. / Олена Ко"},
+      {k:"identities", t:"long", l:"Ваші ключові професійні та творчі ідентифікації (вид мистецької практики, спеціалізація, бажане формулювання національної чи культурної належності, якщо це має значення).", p:"Напр.: художниця; живопис та інсталяція; працюю в українському контексті"}
+    ]
+  },
+  {
+    title:"Опис творчої практики", kicker:"Творча практика",
+    desc:"Розширена інформація про творчу практику: ключові теми й мотиви, концептуальні підходи, методи та етапи професійного розвитку.",
+    q:[
+      {k:"practice_general", t:"long", l:"Загальна характеристика творчої практики.", c:"Загальна характеристика моєї творчої практики:", p:"Напр.: працюю на перетині живопису та інсталяції, теми памʼяті й місця"},
+      {k:"practice_detailed", t:"long", l:"Розгорнутий опис творчої практики, ключових тем, методів та професійного шляху.", c:"Розгорнутий опис моєї творчої практики, ключових тем і методів:", p:"Напр.: ключові серії, методи, етапи розвитку, виставки, впливи"}
+    ]
+  },
+  {
+    title:"Передача авторських прав і дозволи", kicker:"Авторські права",
+    q:[
+      {k:"rights_transferred", t:"radio", l:"Чи укладали ви договори щодо передачі авторських прав або надання дозволів на публікацію, відтворення чи інше використання ваших творів?", opts:["Так","Ні"], c:"Договори щодо передачі авторських прав чи дозволів на використання моїх творів раніше укладалися:", gate:true},
+      {k:"rights_partners", t:"long", l:"Перелік партнерів і опис умов співпраці (із зазначенням наявності договорів).", c:"Партнери та умови співпраці щодо передачі прав, які мають враховуватися:", p:"Напр.: видавництво «X» - ліцензія на друк каталогу, 2022, договір є", showIf:{k:"rights_transferred", eq:"Так"}}
+    ]
+  },
+  {
+    title:"Співавторство та колективні проєкти", kicker:"Співавторство",
+    desc:"Співавторська або колективна робота - твори, створені разом з іншими авторами або учасниками, де кожен має частку прав на спільний результат (спільна інсталяція, перформанс, колаборативний проєкт).",
+    q:[
+      {k:"coauthor_part", t:"radio", l:"Чи брали ви участь у співавторстві або колективних мистецьких проєктах?", opts:["Так","Ні"], c:"Я брав(ла) участь у співавторстві або колективних мистецьких проєктах:", gate:true},
+      {k:"coauthor_details", t:"long", l:"Інформація про партнерів, умови співпраці та договори.", c:"Щодо спільних творів та домовленостей про права на них повідомляю:", p:"Напр.: інсталяція разом з А. Б., рівні частки, усна домовленість", showIf:{k:"coauthor_part", eq:"Так"}}
+    ]
+  },
+  {
+    title:"Роялті та комерційні дозволи", kicker:"Роялті",
+    q:[
+      {k:"royalties_exist", t:"radio", l:"Чи маєте ви чинні дозволи або договори, які надають іншим особам чи організаціям право отримувати дохід або використовувати ваші твори у комерційний спосіб?", opts:["Так","Ні"], c:"Чинні дозволи або договори на комерційне використання моїх творів наявні:", gate:true},
+      {k:"royalties_details", t:"long", l:"Перелік осіб, які мають такі права, опис умов і форм використання (із зазначенням, чи існує письмове або інше підтвердження).", c:"Особи, які мають такі права, та умови використання:", p:"Напр.: галерея «Y» отримує 10% від продажів за договором від 2021 р.", showIf:{k:"royalties_exist", eq:"Так"}}
+    ]
+  },
+  {
+    title:"Благодійна підтримка", kicker:"Благодійність",
+    desc:"Благодійна підтримка - передання частини або всього доходу від творів на користь певних спільнот, регіонів чи організацій.",
+    q:[
+      {k:"charity_support", t:"radio", l:"Чи підтримуєте ви певну спільноту, регіон або благодійну організацію?", opts:["Так","Ні"], c:"Я підтримую певну спільноту, регіон або благодійну організацію:", gate:true},
+      {k:"charity_details", t:"long", l:"Перелік спільнот, регіонів або організацій, які ви підтримуєте, із зазначенням форми та обсягу підтримки.", c:"Зміст та обсяг благодійної підтримки, яку я бажаю зберегти:", p:"Напр.: 5% від продажів - фонду підтримки художників, щороку", showIf:{k:"charity_support", eq:"Так"}}
+    ]
+  },
+  {
+    title:"Опікун чи опікунка спадщини", kicker:"Опікунство",
+    q:[
+      {k:"guardian_name", t:"long", l:"Кого ви призначаєте опікуном вашої спадщини (особа або організація)?", c:"Опікуном (опікункою) моєї мистецької спадщини я призначаю:", p:"Напр.: Шевченко Марія Петрівна / Фонд Метод"},
+      {k:"guardian_contact", t:"long", l:"Контактні дані опікуна (будь-які актуальні способи зв'язку).", c:"Контактні дані опікуна:", p:"Напр.: +380 67 000 00 00, email@example.com"},
+      {k:"guardian_duties", t:"long", l:"Які обов'язки та повноваження ви хочете надати опікуну (збереження, доступ, передача, показ, комунікація чи інші дії)?", c:"Опікунові я надаю такі обов'язки та повноваження:", p:"Напр.: зберігання, ведення каталогу, дозволи на виставки, комунікація"}
+    ]
+  },
+  {
+    title:"Інвентаризація власних творів", kicker:"Інвентаризація",
+    desc:"Перелік ваших творів зазвичай містить: назву, рік створення, матеріали та техніку, розмір, поточне місце зберігання (студія, галерея, колекція), стан та примітки (історія експонування).",
+    q:[
+      {k:"inv_own", t:"list", l:"Перелік власних творів мистецтва. Додайте кожен твір окремо.", c:"Належні мені власні твори мистецтва, які входять до спадщини:", itemLabel:"Твір", addLabel:"твір", fields:[
+        {k:"title", l:"Назва твору", p:"Напр.: «Світанок»"},
+        {k:"year", l:"Рік створення", p:"Напр.: 2020"},
+        {k:"technique", l:"Матеріали та техніка", p:"Напр.: полотно, олія"},
+        {k:"size", l:"Розмір", p:"Напр.: 100x80 см"},
+        {k:"location", l:"Місце зберігання", p:"Напр.: студія / галерея «Y»"},
+        {k:"state", l:"Стан та примітки", p:"Напр.: добрий стан; експонувався у 2021 р."}
+      ]}
+    ]
+  },
+  {
+    title:"Продані, подаровані чи обміняні твори", kicker:"Інвентаризація",
+    desc:"Перелік зазвичай містить: назву, рік, матеріали, тип передачі, ім'я отримувача, дату передачі, суму продажу або оціночну вартість, поточного власника та примітки.",
+    q:[
+      {k:"inv_transferred", t:"list", l:"Перелік проданих, подарованих або обміняних творів. Додайте кожен твір окремо.", c:"Раніше продані, подаровані або обміняні твори:", itemLabel:"Твір", addLabel:"твір", fields:[
+        {k:"title", l:"Назва твору", p:"Напр.: «Назва»"},
+        {k:"year", l:"Рік створення", p:"Напр.: 2019"},
+        {k:"transferType", l:"Тип передачі", p:"Напр.: продаж / дарунок / обмін"},
+        {k:"recipient", l:"Отримувач", p:"Напр.: галерея «Z» / приватний колекціонер"},
+        {k:"date", l:"Дата передачі", p:"Напр.: 15.03.2021"},
+        {k:"price", l:"Сума або оціночна вартість", p:"Напр.: 1200 EUR"},
+        {k:"owner", l:"Поточний власник", p:"Напр.: ..."},
+        {k:"notes", l:"Примітки", p:"Напр.: ..."}
+      ]}
+    ]
+  },
+  {
+    title:"Твори інших авторів у вашій колекції", kicker:"Інвентаризація",
+    desc:"Перелік зазвичай містить: назву твору та ім'я автора, рік створення, матеріали й техніку, розмір, дату набуття, місце зберігання та примітки.",
+    q:[
+      {k:"inv_others", t:"list", l:"Перелік творів інших авторів у вашій колекції. Додайте кожен твір окремо.", c:"Твори інших авторів, що перебувають у моїй колекції:", itemLabel:"Твір", addLabel:"твір", fields:[
+        {k:"title", l:"Назва твору", p:"Напр.: «Назва»"},
+        {k:"author", l:"Автор", p:"Напр.: І. П. Петренко"},
+        {k:"year", l:"Рік створення", p:"Напр.: 2015"},
+        {k:"technique", l:"Матеріали та техніка", p:"Напр.: папір, туш"},
+        {k:"size", l:"Розмір", p:"Напр.: 50x40 см"},
+        {k:"acquired", l:"Дата набуття", p:"Напр.: 2018"},
+        {k:"location", l:"Місце зберігання", p:"Напр.: вдома"},
+        {k:"notes", l:"Примітки", p:"Напр.: придбано на аукціоні"}
+      ]}
+    ]
+  },
+  {
+    title:"Резервні копії цифрових творів", kicker:"Цифрові копії",
+    desc:"Цифрові матеріали - створені вами файли та контент: відео, аудіо, фото, цифрові копії творів, робочі файли, документація, ескізи, 3D-моделі. Перелік містить: назву, тип файлу або носія, місце зберігання (комп'ютер, диск, хмара, фізичний архів), дату копії та примітки.",
+    q:[
+      {k:"backups_digital", t:"list", l:"Перелік цифрових творів із резервними копіями. Додайте кожен запис окремо.", c:"Цифрові твори, для яких існують резервні копії:", itemLabel:"Запис", addLabel:"запис", fields:[
+        {k:"title", l:"Назва роботи", p:"Напр.: відеоробота «Назва»"},
+        {k:"fileType", l:"Тип файлу або носія", p:"Напр.: відеофайл ProRes / зовнішній диск"},
+        {k:"location", l:"Місце зберігання", p:"Напр.: хмара + зовнішній диск"},
+        {k:"date", l:"Дата копії", p:"Напр.: 2023"},
+        {k:"notes", l:"Примітки", p:"Напр.: версія 2, з субтитрами"}
+      ]}
+    ]
+  },
+  {
+    title:"Цифрові активи та доступи", kicker:"Цифрові активи",
+    desc:"Цифрові активи - ваші онлайн-ресурси та доступи: вебсайти, домени, акаунти в соцмережах, хмарні сховища, цифрові архіви, платформи з монетизацією.",
+    q:[
+      {k:"digital_public", t:"radio", l:"Чи мають бути загальнодоступними ваші цифрові твори, вебсайти, хмарні сховища та інші онлайн-ресурси після вашої смерті?", opts:["Так","Ні"], c:"Після моєї смерті мої цифрові твори та онлайн-ресурси мають бути загальнодоступними:"},
+      {k:"digital_guardian", t:"long", l:"Особа або організація, відповідальна за доступ до цифрових матеріалів.", c:"Відповідальним за доступ до моїх цифрових матеріалів я визначаю:", p:"Напр.: доступ до цифрових матеріалів довіряю Марії Шевченко"},
+      {k:"digital_assets", t:"list", l:"Перелік цифрових активів і доступів. Додайте кожен актив окремо (БЕЗ паролів).", c:"Перелік моїх цифрових активів і доступів (без паролів):", itemLabel:"Актив", addLabel:"актив", fields:[
+        {k:"platform", l:"Платформа або ресурс", p:"Напр.: вебсайт name.com / Instagram"},
+        {k:"accessType", l:"Тип доступу", p:"Напр.: вебсайт / соцмережа / хмара / домен"},
+        {k:"accessMethod", l:"Спосіб доступу (БЕЗ паролів)", p:"Напр.: логін у менеджері паролів; пароль НЕ вписувати"},
+        {k:"responsible", l:"Відповідальна особа", p:"Напр.: Марія Шевченко"},
+        {k:"instructions", l:"Інструкції", p:"Напр.: зберегти / зробити публічним / видалити"}
+      ]},
+      {k:"_warn", t:"note", l:"Паролі або коди доступу не вписуйте у форму. Достатньо описати спосіб доступу або зазначити відповідальну особу, яка має ці дані."}
+    ]
+  },
+  {
+    title:"Представництво, галереї, посередники", kicker:"Ділові відносини",
+    q:[
+      {k:"agent_represents", t:"radio", l:"Чи представляє вас агент, галерея або менеджер?", opts:["Так","Ні"], c:"Мене представляє агент, галерея або менеджер:", gate:true},
+      {k:"agent_details", t:"long", l:"Хто вас представляє та які умови співпраці; чи укладено письмовий договір і чи маєте ви його копію.", c:"Щодо представництва та умов співпраці повідомляю:", p:"Напр.: галерея «X» представляє з 2020 р., договір є, копія у мене", showIf:{k:"agent_represents", eq:"Так"}},
+      {k:"galleries_current", t:"long", l:"Поточна співпраця з галереями, дилерами, видавництвами, лейблами чи іншими посередниками: які твори, на яких умовах, чи є письмові домовленості.", c:"Поточна співпраця з галереями та іншими посередниками:", p:"Напр.: консигнація 5 робіт у галереї «Y» до 2026 р."},
+      {k:"galleries_past", t:"long", l:"Раніше укладені угоди: кому передано твори, які саме роботи та яка їхня подальша історія.", c:"Раніше укладені угоди з галереями та посередниками:", p:"Напр.: 2018 р. - 3 роботи передано галереї «Z», дві продані"}
+    ]
+  },
+  {
+    title:"Оцінка, аукціони, контракти", kicker:"Оцінка та продаж",
+    q:[
+      {k:"appraisal", t:"long", l:"Чи здійснювалася професійна оцінка ваших творів; ким проведена та чи маєте ви висновок (за наявності).", c:"Щодо професійної оцінки моїх творів:", p:"Напр.: оцінку проводив експерт А. Б. у 2022 р., висновок додається"},
+      {k:"auctions", t:"long", l:"Чи були ваші роботи виставлені та продані на аукціонах: аукціонний дім, лоти або перелік робіт, чи був аукціон благодійним.", c:"Щодо аукціонних продажів моїх робіт:", p:"Напр.: 2021 р., аукціон «...», лот №..., благодійний"},
+      {k:"contracts_permits", t:"long", l:"Контракти або дозволи (зйомка площ, ліцензії на використання зображень, синхронізацію, публікацію зображень, угоди про співпрацю): для яких проєктів і з якими сторонами.", c:"Чинні контракти та дозволи, які слід враховувати:", p:"Напр.: ліцензія на зображення для книги «...», з видавництвом «...»"}
+    ]
+  },
+  {
+    title:"Фізичне зберігання та обслуговування", kicker:"Зберігання",
+    desc:"Місця, де зберігаються ваші твори, матеріали та обладнання, а також умови догляду, страхування й підготовки до передачі спадщини.",
+    q:[
+      {k:"studio", t:"long", l:"Студійна площа: чи маєте окрему студію, адреса, статус (власність або оренда), термін та умови.", c:"Щодо моєї студійної площі розпоряджаюся так:", p:"Напр.: студія за адресою ..., оренда до 2027 р., договір є"},
+      {k:"storage", t:"long", l:"Складське приміщення: чи маєте окреме приміщення, адреса, статус (власність або оренда), термін та умови.", c:"Щодо складського приміщення розпоряджаюся так:", p:"Напр.: склад за адресою ..., власність"},
+      {k:"storage_conditions", t:"long", l:"Чи потребують ваші твори спеціальних умов зберігання чи догляду; якщо так, поясніть необхідні умови.", c:"Спеціальні умови зберігання та догляду за моїми творами:", p:"Напр.: вологість ~50%, без прямого сонячного світла"},
+      {k:"insurance", t:"long", l:"Страхування: чи застраховані твори, сума або метод розрахунку.", c:"Щодо страхування творів:", p:"Напр.: застраховано на 20 000 EUR, поліс №..."},
+      {k:"consignment", t:"list", l:"Твори на тимчасовому зберіганні або консигнації. Додайте кожен твір окремо.", c:"Твори, що перебувають на тимчасовому зберіганні або консигнації:", itemLabel:"Твір", addLabel:"твір", fields:[
+        {k:"title", l:"Назва твору", p:"Напр.: «Назва»"},
+        {k:"year", l:"Рік створення", p:"Напр.: 2018"},
+        {k:"place", l:"Місце зберігання", p:"Напр.: галерея «Y»"},
+        {k:"holder", l:"Галерея / інституція", p:"Напр.: Галерея «Y»"},
+        {k:"date", l:"Дата передачі", p:"Напр.: 2023"},
+        {k:"terms", l:"Умови", p:"Напр.: консигнація, повернення за вимогою"},
+        {k:"returnStatus", l:"Статус повернення", p:"Напр.: не повернено"}
+      ]}
+    ]
+  },
+  {
+    title:"Збереження та експонування після смерті", kicker:"Збереження",
+    desc:"Рішення щодо збереження, догляду, експонування та відтворення робіт після смерті, включно з об'єктно-специфічними творами, інсталяціями, перформансами та часозалежними медіа.",
+    q:[
+      {k:"conservation_plan", t:"long", l:"План консервації: специфічні потреби догляду та збереження; роботи, що потребують пріоритетного збереження (додайте інструкції за наявності).", c:"План консервації та пріоритетного збереження моїх робіт:", p:"Напр.: пріоритет - серія «...»; потребує реставрації рами"},
+      {k:"site_specific", t:"long", l:"Об'єктно-специфічні роботи, перформанси, інсталяції: чи бажаєте, щоб їх відтворювали та реконструювали; інструкції, опис або ескізи для відтворення.", c:"Щодо об'єктно-специфічних робіт, перформансів та інсталяцій я заповідаю:", p:"Напр.: інсталяцію «...» відтворювати за схемою монтажу (додається)"},
+      {k:"non_replaceable", t:"long", l:"Роботи, що є осмисленими та не підлягають заміні чи показу, якщо їх неможливо достовірно відтворити (перелік або супровідні матеріали).", c:"Роботи, що не підлягають заміні чи показу за неможливості достовірного відтворення:", p:"Напр.: перформанс «...» не відтворювати без оригінального виконавця"},
+      {k:"time_based", t:"long", l:"Збереження робіт у часозалежних медіа (відео, аудіо, цифрові формати, інтерактивні системи): технічні інструкції або контекст співпраці.", c:"Щодо збереження робіт у часозалежних медіа я визначаю:", p:"Напр.: відео зберігати у форматі ProRes; оновлювати копії що 5 років"}
+    ]
+  },
+  {
+    title:"Організації, трасти та фонди", kicker:"Інституції",
+    desc:"Довгострокове управління спадщиною через організації, інституції чи трасти.",
+    q:[
+      {k:"org_distribution", t:"long", l:"Якщо твори не передаються рідним чи друзям: які організації, інституції чи установи ви розглядаєте для остаточного розподілу та чи отримано їхню згоду.", c:"Щодо розподілу творів через організації та інституції:", p:"Напр.: передати у фонди НХМУ; попередня згода отримана"},
+      {k:"trusts", t:"long", l:"Партнерства з інституціями, неприбутковими організаціями чи освітніми закладами для підтримки спадщини; чи розглядаєте створення трасту (форма та мета).", c:"Щодо партнерств, фондів та можливого створення трасту:", p:"Напр.: співпраця з фондом «...»; розглядаю створення трасту"}
+    ]
+  },
+  {
+    title:"Авторське право", kicker:"Авторське право",
+    desc:"Ліцензування, передача, реєстрація та управління авторськими правами на ваші твори, а також роботи інших авторів, якими ви володієте.",
+    q:[
+      {k:"cr_licensed", t:"long", l:"Чи ліцензували, передавали або відмовлялися ви від авторських прав; кому та на яких умовах (додайте письмові матеріали за можливості).", c:"Щодо ліцензування, передачі чи відмови від авторських прав:", p:"Напр.: невиключна ліцензія видавництву «X» на 5 років"},
+      {k:"cr_registered", t:"long", l:"Чи реєстрували ви авторські права на свої твори; перелік зареєстрованих творів (за наявності).", c:"Щодо реєстрації авторських прав на мої твори:", p:"Напр.: зареєстровано авторське право на серію «...» у 2020 р."},
+      {k:"cr_multiple", t:"long", l:"Передача прав більш ніж одній особі: кому саме, які твори, умови (ексклюзивна, територія, онлайн тощо); особи, яким ви не бажаєте надавати контроль над правами.", c:"Щодо передачі майнових авторських прав кільком особам та відповідних обмежень:", p:"Напр.: права на живопис - сину; на цифрові твори - фонду"},
+      {k:"cr_unpublished", t:"long", l:"Неоприлюднені та незавершені твори: інструкції; чи дозволяєте зберігати незавершені роботи; чи дозволяєте третій особі завершувати їх та на яких умовах.", c:"Щодо неоприлюднених та незавершених творів я розпоряджаюся так:", p:"Напр.: незавершені роботи не завершувати; зберегти як є"},
+      {k:"cr_records", t:"long", l:"Де зберігаються записи про авторські права: цифрові файли (платформа, логін, доступ), паперові копії (сховище, відповідальна особа), особи чи відділи з доступом.", c:"Записи про мої авторські права зберігаються:", p:"Напр.: договори у теці «Права»; цифрові копії в хмарі; доступ у М. Ш."},
+      {k:"cr_restrictions", t:"long", l:"Конкретні інструкції або обмеження щодо використання чи експонування творів (заборона повторних публікацій, обмеження показу, умови мерчандайзу, умови цифрової репродукції).", c:"Інструкції та обмеження щодо використання й експонування моїх творів:", p:"Напр.: не використовувати в рекламі; завжди зазначати авторство"}
+    ]
+  },
+  {
+    title:"Пріоритети розпорядження та отримувачі", kicker:"Пріоритети",
+    desc:"Порядок і умови розпорядження творами після смерті: передача музею чи інституції, передача спадкоємцям, продаж на аукціоні зі спрямуванням коштів на благодійність.",
+    q:[
+      {k:"priorities", t:"long", l:"Ваші пріоритети розпорядження творами та пояснення до кожного з них.", c:"Пріоритети розпорядження моїми творами я встановлюю такі:", p:"Напр.: 1) музеї, 2) рідні, 3) продаж на користь фонду"},
+      {k:"priority_conflict", t:"long", l:"Чи має певний пріоритет перевагу над іншим у разі конфлікту (наприклад: якщо музей не прийме роботу - передати рідним; якщо родина не зможе отримати - передати фонду).", c:"У разі конфлікту пріоритетів діє таке правило:", p:"Напр.: якщо музей відмовив - передати рідним; потім - фонду"},
+      {k:"mandatory_works", t:"long", l:"Твори, що мають бути розподілені в обов'язковому порядку, та їхній пріоритетний статус.", c:"Твори, що мають бути розподілені в обов'язковому порядку:", p:"Напр.: «Назва» - обовʼязково передати музею «...»"},
+      {k:"recipients", t:"people", l:"Отримувачі - особи чи організації, яким ви передаєте твори або права. Додайте кожного окремо з детальною інформацією (ім'я, статус, дата народження, місце проживання чи контакт, що саме передається).", c:"Я заповідаю належні мені твори та майнові права таким особам:"}
+    ]
+  },
+  {
+    title:"Місце, дата, виконавець і підпис", kicker:"Оформлення заповіту",
+    desc:"Дані, потрібні для оформлення документа як заповіту.",
+    q:[
+      {k:"city", t:"short", l:"Місто складання заповіту."},
+      {k:"date", t:"short", l:"Дата складання."},
+      {k:"executor_name", t:"short", l:"Виконавець чи виконавиця заповіту (необов'язково) - особа, яка забезпечить виконання вашої волі (ст. 1286-1295 ЦК України).", p:"Напр.: Шевченко Марія Петрівна"},
+      {k:"executor_contact", t:"short", l:"Контакт виконавця (необов'язково).", p:"Напр.: +380 67 000 00 00, email@example.com"},
+      {k:"special", t:"long", l:"Особливі розпорядження (необов'язково): заповідальний відказ, умови, побажання щодо доступу до майстерні тощо.", p:"Напр.: майстерню зберегти 5 років; доступ для дослідників за згодою опікуна"}
+    ]
+  }
+];
+
+var EDU_DISCLAIMER = "Цей документ створено виключно з освітньою та інформаційною метою. Він не є юридичною консультацією і не замінює її. Перед використанням обов'язково перевірте та погодьте текст із кваліфікованим юристом (адвокатом), а заповіт посвідьте у нотаріуса (ст. 1247 Цивільного кодексу України).";
+
+/* Підполя для структурованого запису осіб (отримувачів) */
+var PERSON_FIELDS = [
+  {k:"name", l:"Повне ім'я або назва організації", p:"Напр.: Коваленко Андрій Олександрович / Фонд Метод"},
+  {k:"relationship", l:"Ступінь споріднення або статус", p:"Напр.: син, дружина, друг, музей"},
+  {k:"birth", l:"Дата народження (для фізичної особи)", p:"Напр.: 12 травня 2005 р."},
+  {k:"location", l:"Місце проживання / контакт", p:"Напр.: м. Львів, вул. ... / email@example.com"},
+  {k:"gives", l:"Що саме передається (детально: твори, права, частка тощо)", p:"Напр.: усі живописні роботи; майнові авторські права на них"}
+];
+function emptyPerson(){ return {name:"",relationship:"",birth:"",location:"",gives:""}; }
+function emptyItemFor(q){
+  if(q.t==="list"){ var it={}; (q.fields||[]).forEach(function(f){ it[f.k]=""; }); return it; }
+  return emptyPerson();
+}
+function findQ(key){
+  for(var i=0;i<SECTIONS.length;i++){ for(var j=0;j<SECTIONS[i].q.length;j++){ if(SECTIONS[i].q[j].k===key) return SECTIONS[i].q[j]; } }
+  return null;
+}
+
+/* =========================== Стан =========================== */
+function buildEmptyData(){
+  var d={};
+  SECTIONS.forEach(function(s){ s.q.forEach(function(q){
+    if(q.t==="people"||q.t==="list") d[q.k]=[emptyItemFor(q)];
+    else if(q.t!=="note") d[q.k]="";
+  }); });
+  return d;
+}
+var data = buildEmptyData();
+var step = -1; // -1 лендинг; 0..N-1 розділи; N перегляд
+var TOTAL = SECTIONS.length;
+
+/* =========================== Збереження (30 днів, локально) =========================== */
+var STORAGE_KEY = "zapovit_draft_v1";
+var TTL = 30*24*60*60*1000;
+var autoSave = false;
+var draftInfo = null;     // {savedAt, step}
+var lastMilestone = 0;
+var saveTimer = null;
+
+function fmtDate(ts){ try{ return new Date(ts).toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}); }catch(e){ return ""; } }
+function toast(msg){
+  var el = document.getElementById("toast");
+  if(!el){ el = document.createElement("div"); el.id="toast"; el.className="toast"; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function saveDraft(explicit){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({savedAt:Date.now(), step:step, data:data}));
+    autoSave = true; draftInfo = {savedAt:Date.now(), step:step};
+    if(explicit){ toast("Чернетку збережено. Зберігається у цьому браузері 30 днів."); render(); }
+  }catch(e){ if(explicit) toast("Не вдалося зберегти у цьому браузері."); }
+}
+function autosave(){ if(!autoSave) return; clearTimeout(saveTimer); saveTimer = setTimeout(function(){ saveDraft(false); }, 500); }
+function clearDraft(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} autoSave=false; draftInfo=null; lastMilestone=0; }
+function loadDraftOnInit(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY); if(!raw) return;
+    var obj = JSON.parse(raw);
+    if(!obj || !obj.savedAt || (Date.now()-obj.savedAt) > TTL){ localStorage.removeItem(STORAGE_KEY); return; }
+    if(obj.data){ Object.keys(obj.data).forEach(function(k){ if(k in data) data[k] = obj.data[k]; }); }
+    autoSave = true; draftInfo = {savedAt:obj.savedAt, step:(typeof obj.step==="number"?obj.step:-1)};
+    lastMilestone = completion().pct;
+  }catch(e){}
+}
+
+/* =========================== Прогрес (гейміфікація) =========================== */
+function valueFilled(q){
+  if(q.t==="note") return false;
+  var v = data[q.k];
+  if(q.t==="people"||q.t==="list"){
+    return Array.isArray(v) && v.some(function(it){ return Object.keys(it).some(function(kk){ return clean(it[kk]); }); });
+  }
+  return !!clean(v);
+}
+function sectionActiveQs(s){ return s.q.filter(function(q){ return q.t!=="note" && isActive(q); }); }
+function sectionDone(s){ return sectionActiveQs(s).some(valueFilled); }
+function completion(){
+  var doneS=0, totalF=0, doneF=0;
+  SECTIONS.forEach(function(s){
+    var aq = sectionActiveQs(s); var any=false;
+    aq.forEach(function(q){ totalF++; if(valueFilled(q)){ doneF++; any=true; } });
+    if(any) doneS++;
+  });
+  return { doneSections:doneS, totalSections:SECTIONS.length, pct: totalF? Math.round(doneF/totalF*100):0 };
+}
+function checkMilestone(){
+  var pct = completion().pct;
+  var marks = [{p:100,m:"Анкету завершено. Можна завантажувати PDF."},{p:75,m:"Майже готово!"},{p:50,m:"Половину пройдено."},{p:25,m:"Гарний початок!"}];
+  for(var i=0;i<marks.length;i++){
+    if(pct>=marks[i].p && lastMilestone<marks[i].p){ toast(marks[i].m); lastMilestone=pct; return; }
+  }
+  if(pct>lastMilestone) lastMilestone=pct;
+}
+
+/* =========================== Лічильник завантажень (анонімний) =========================== */
+var COUNTER_BASE = "https://abacus.jasoncameron.dev";
+var COUNTER_NS = "methodfund-zapovit";
+var COUNTER_KEY = "pdf-downloads";
+var downloadCount = null;
+function initCounter(){
+  fetch(COUNTER_BASE+"/get/"+COUNTER_NS+"/"+COUNTER_KEY)
+    .then(function(r){ return r.ok ? r.json() : {value:0}; })
+    .then(function(j){ if(j && typeof j.value==="number"){ downloadCount=j.value; if(step===-1) render(); } })
+    .catch(function(){});
+}
+function bumpCounter(){
+  fetch(COUNTER_BASE+"/hit/"+COUNTER_NS+"/"+COUNTER_KEY)
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if(j && typeof j.value==="number"){ downloadCount=j.value; if(step===-1) render(); } })
+    .catch(function(){});
+}
+
+/* =========================== Допоміжні =========================== */
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function clean(s){return (s||"").trim();}
+function isActive(q){ return !q.showIf || data[q.showIf.k] === q.showIf.eq; }
+
+/* =========================== Глосарій (підказки на термінах) =========================== */
+var GLOSSARY = [
+  {tip:"Офіційне надання іншій особі майнових прав на твір: права використовувати його, дозволяти або забороняти використання та отримувати винагороду.", forms:["Передача авторських прав","передачі авторських прав","передачу авторських прав"]},
+  {tip:"Права використовувати твір, дозволяти чи забороняти використання й отримувати винагороду. Діють протягом життя автора та 70 років після смерті; успадковуються.", forms:["майнові авторські права","майнових авторських прав","майнові права інтелектуальної власності","Майнові авторські права"]},
+  {tip:"Право авторства, право на ім'я та на недоторканність твору. Не успадковуються, але охороняються безстроково; спадкоємці можуть їх захищати.", forms:["Особисті немайнові права автора","особисті немайнові права","особистих немайнових прав"]},
+  {tip:"Передання твору галереї чи посереднику для продажу без переходу права власності: до продажу твір лишається вашим.", forms:["Консигнація","консигнації","консигнацію","консигнації"]},
+  {tip:"Дозвіл використовувати твір на погоджених умовах і строк без передачі права власності.", forms:["Ліцензування","ліцензування","ліцензійних договорів","ліцензії на використання"]},
+  {tip:"Винагорода за використання твору: разова виплата або відсоток від продажів чи використання.", forms:["Роялті","роялті"]},
+  {tip:"Особа чи організація, якій ви довіряєте піклування про твори після смерті та виконання ваших побажань.", forms:["Опікун чи опікунка спадщини","опікун спадщини","опікуна спадщини","опікуном"]},
+  {tip:"Особа, яка забезпечує виконання волі заповідача після смерті (ст. 1286-1295 ЦК України).", forms:["Виконавець чи виконавиця заповіту","виконавець заповіту","виконавця заповіту"]},
+  {tip:"Частина спадщини, яку певні особи (неповнолітні чи непрацездатні діти, непрацездатні з подружжя та батьки) одержують незалежно від змісту заповіту (ст. 1241 ЦК України).", forms:["обов'язкову частку","обов'язкова частка","обов'язкової частки"]},
+  {tip:"Розпорядження, яким на спадкоємця покладається обов'язок зробити щось на користь іншої особи (ст. 1237 ЦК України).", forms:["Заповідальний відказ","заповідальний відказ","заповідального відказу"]},
+  {tip:"Особа чи організація, що представляє ваші інтереси: переговори, угоди, просування, співпраця з галереями та інституціями.", forms:["Агент чи галерея","агент, галерея або менеджер"]}
+];
+function annotate(escaped){
+  var matches = [];
+  GLOSSARY.forEach(function(g){
+    for(var i=0;i<g.forms.length;i++){
+      var f=g.forms[i]; var idx=escaped.toLowerCase().indexOf(f.toLowerCase());
+      if(idx>=0){ matches.push({idx:idx,len:f.length,tip:g.tip}); break; }
+    }
+  });
+  if(!matches.length) return escaped;
+  matches.sort(function(a,b){ return a.idx-b.idx; });
+  var out="", pos=0;
+  for(var m=0;m<matches.length;m++){
+    var mt=matches[m]; if(mt.idx<pos) continue;
+    out += escaped.slice(pos, mt.idx) + '<span class="term" data-tip="'+esc(mt.tip)+'">' + escaped.substr(mt.idx, mt.len) + '</span>';
+    pos = mt.idx + mt.len;
+  }
+  return out + escaped.slice(pos);
+}
+function formatPeople(arr){
+  if(!Array.isArray(arr)) return "";
+  var lines = [];
+  arr.forEach(function(p){
+    var head = [];
+    if(clean(p.name)) head.push(clean(p.name));
+    if(clean(p.relationship)) head.push("("+clean(p.relationship)+")");
+    if(clean(p.birth)) head.push("нар. "+clean(p.birth));
+    if(clean(p.location)) head.push("місце: "+clean(p.location));
+    var line = head.join(", ");
+    var gives = clean(p.gives);
+    if(gives) line = (line ? line+" - " : "") + "передається: " + gives;
+    if(clean(line)) lines.push(line);
+  });
+  return lines.join("\n");
+}
+function formatList(arr, fields){
+  if(!Array.isArray(arr)) return "";
+  var lines = [];
+  arr.forEach(function(it){
+    var parts = [];
+    (fields||[]).forEach(function(f){ var v = clean(it[f.k]); if(v) parts.push(v); });
+    if(parts.length) lines.push("- " + parts.join(", "));
+  });
+  return lines.join("\n");
+}
+function composeClause(lead, ans){
+  lead = clean(lead); ans = clean(ans);
+  if(ans.indexOf("\n") >= 0) return lead + "\n" + ans;          // багаторядковий перелік
+  var sentence = lead + " " + ans;
+  if(!/[.!?;:]$/.test(sentence)) sentence += ".";
+  return sentence;
+}
+
+/* =========================== Текст заповіту =========================== */
+function buildWill(){
+  var name = clean(data.fullName) || "________________________________";
+  var pseudo = clean(data.pseudonym);
+  var city = clean(data.city) || "________________";
+  var date = clean(data.date) || "«____» ____________ 20___ року";
+
+  var ip = ["Я, " + name];
+  if(clean(data.birthDate)) ip.push(clean(data.birthDate) + " року народження");
+  if(clean(data.residence)) ip.push("який(яка) проживає за адресою: " + clean(data.residence));
+  if(pseudo) ip.push("творчий псевдонім: " + pseudo);
+  if(clean(data.identities)) ip.push(clean(data.identities));
+  var intro = ip.join(", ") + ", перебуваючи при здоровому розумі та ясній пам'яті, усвідомлюючи значення своїх дій та їхні правові наслідки, діючи добровільно, на випадок моєї смерті роблю розпорядження щодо належних мені творів, майнових прав та результатів моєї творчої діяльності, а також фіксую відомості, необхідні для збереження моєї мистецької спадщини:";
+
+  var SKIP = ["fullName","birthDate","residence","pseudonym","identities","city","date","executor_name","executor_contact","special"];
+  var blocks = [];
+  SECTIONS.forEach(function(s){
+    if(s.feedback) return;
+    var items = [];
+    s.q.forEach(function(q){
+      if(q.t==="note") return;
+      if(SKIP.indexOf(q.k)>=0) return;
+      if(!isActive(q)) return;
+      if(q.t==="radio" && q.gate) return;
+      var ans = (q.t==="people") ? formatPeople(data[q.k]) : (q.t==="list") ? formatList(data[q.k], q.fields) : clean(data[q.k]);
+      if(!ans) return;
+      items.push(composeClause(q.c || q.l, ans));
+    });
+    if(items.length) blocks.push({title:s.title, items:items});
+  });
+
+  return {name:name, city:city, date:date, intro:intro, blocks:blocks, disclaimer:EDU_DISCLAIMER,
+          executor:clean(data.executor_name), executorContact:clean(data.executor_contact), special:clean(data.special)};
+}
+
+/* =========================== PDF =========================== */
+function buildDoc(w){
+  var content = [];
+  content.push({table:{widths:["*"],body:[[{text:w.disclaimer,style:"disc"}]]},
+    layout:{fillColor:function(){return "#f4f4f2";},hLineColor:function(){return "#ccc";},vLineColor:function(){return "#ccc";},hLineWidth:function(){return 0.5;},vLineWidth:function(){return 0.5;},paddingLeft:function(){return 10;},paddingRight:function(){return 10;},paddingTop:function(){return 8;},paddingBottom:function(){return 8;}},
+    margin:[0,0,0,22]});
+  content.push({text:"ЗАПОВІТ", style:"title", alignment:"center", margin:[0,0,0,4]});
+  content.push({text:"(заповіт та план мистецької спадщини)", style:"place", alignment:"center", margin:[0,0,0,4]});
+  content.push({text:w.city + ", " + w.date, style:"place", alignment:"center", margin:[0,0,0,22]});
+  content.push({text:w.intro, style:"body", margin:[0,0,0,14]});
+
+  w.blocks.forEach(function(b,i){
+    content.push({text:(i+1)+". "+b.title, style:"clauseHeading", margin:[0,10,0,6]});
+    b.items.forEach(function(it){
+      var lines = it.split("\n");
+      lines.forEach(function(line,li){
+        content.push({text:line, style:"a", margin:[0, li===0?2:0, 0, li===lines.length-1?6:1]});
+      });
+    });
+  });
+
+  if(w.special){
+    content.push({text:(w.blocks.length+1)+". Особливі розпорядження", style:"clauseHeading", margin:[0,10,0,6]});
+    w.special.split("\n").forEach(function(line){ content.push({text:line, style:"a", margin:[0,0,0,1]}); });
+  }
+
+  content.push({text:"Зміст статті 1241 Цивільного кодексу України щодо права окремих осіб на обов'язкову частку у спадщині мені роз'яснено та зрозуміло. Заповіт набирає чинності після його нотаріального посвідчення відповідно до статті 1247 Цивільного кодексу України.", style:"body", margin:[0,16,0,8]});
+  if(w.executor){
+    content.push({text:"Виконавцем (виконавицею) цього заповіту я призначаю: " + w.executor + (w.executorContact?" ("+w.executorContact+")":"") + ".", style:"body", margin:[0,0,0,8]});
+  }
+  content.push({text:"Текст заповіту мною прочитано особисто та повністю відповідає моєму волевиявленню.", style:"body", margin:[0,0,0,28]});
+
+  content.push({columns:[
+    {width:"*", stack:[{text:"_________________________", margin:[0,0,0,2]},{text:"(підпис)", style:"small"}]},
+    {width:"*", stack:[{text:w.name, margin:[0,0,0,2]},{text:"(прізвище, ім'я, по батькові заповідача / заповідачки)", style:"small"}], alignment:"right"}
+  ], margin:[0,0,0,6]});
+  content.push({text:"Дата: " + w.date, style:"body", margin:[0,0,0,28]});
+
+  content.push({canvas:[{type:"line",x1:0,y1:0,x2:515,y2:0,lineWidth:0.5,lineColor:"#000"}], margin:[0,0,0,10]});
+  content.push({text:"ПОСВІДЧУВАЛЬНИЙ НАПИС НОТАРІУСА", style:"clauseHeading", margin:[0,0,0,6]});
+  content.push({text:w.city+", "+w.date+".\nЦей заповіт посвідчено мною, _______________________________________, нотаріусом _______________________________________.\nЗаповіт підписано "+w.name+" у моїй присутності. Особу заповідача (заповідачки) встановлено, його (її) дієздатність перевірено.\nЗареєстровано в реєстрі за № ____________. Стягнуто плати: ____________.", style:"body", margin:[0,0,0,14]});
+  content.push({columns:[{width:"*",text:"Нотаріус",style:"body"},{width:"*",stack:[{text:"_________________________",alignment:"right"},{text:"(підпис, печатка)",style:"small",alignment:"right"}]}]});
+
+  return {
+    info:{title:"Заповіт", author:w.name},
+    pageSize:"A4", pageMargins:[56,56,56,56],
+    defaultStyle:{font:"Roboto", fontSize:11, lineHeight:1.35, color:"#000"},
+    styles:{
+      title:{fontSize:20,bold:true,characterSpacing:2},
+      place:{fontSize:10,color:"#444"},
+      clauseHeading:{fontSize:12,bold:true},
+      body:{fontSize:11},
+      q:{fontSize:9.5,italics:true,color:"#555"},
+      a:{fontSize:11},
+      small:{fontSize:8,color:"#666"},
+      disc:{fontSize:9,italics:true,color:"#555",lineHeight:1.3}
+    },
+    content:content
+  };
+}
+function safeName(n){return (n||"zapovit").replace(/[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"mytsia";}
+function downloadPdf(){var w=buildWill();pdfMake.createPdf(buildDoc(w)).download("zapovit_"+safeName(w.name)+".pdf"); bumpCounter();}
+function openPdf(){var w=buildWill();pdfMake.createPdf(buildDoc(w)).open();}
+
+/* =========================== Рендер =========================== */
+var root = document.getElementById("root");
+
+function fieldHtml(q){
+  if(q.t==="note"){ return '<div class="note-box">⚠️ '+annotate(esc(q.l))+'</div>'; }
+  var h = '<div class="field"><label>'+annotate(esc(q.l))+'</label>';
+  if(q.hint) h += '<p class="hint">'+esc(q.hint)+'</p>';
+  var ph = q.p ? ' placeholder="'+esc(q.p)+'"' : '';
+  if(q.t==="short"){
+    h += '<input type="text" data-key="'+q.k+'" value="'+esc(data[q.k])+'"'+ph+' />';
+  } else if(q.t==="long"){
+    h += '<textarea data-key="'+q.k+'"'+ph+'>'+esc(data[q.k])+'</textarea>';
+  } else if(q.t==="radio"){
+    h += '<div class="radio">';
+    q.opts.forEach(function(o){
+      h += '<label><input type="radio" name="'+q.k+'" data-key="'+q.k+'" value="'+esc(o)+'"'+(data[q.k]===o?' checked':'')+' /> '+esc(o)+'</label>';
+    });
+    h += '</div>';
+  } else if(q.t==="people" || q.t==="list"){
+    var rf = (q.t==="people") ? PERSON_FIELDS : (q.fields||[]);
+    var itemLabel = (q.t==="people") ? "Отримувач" : (q.itemLabel||"Запис");
+    var addLabel = (q.t==="people") ? "отримувача" : (q.addLabel||"запис");
+    var arr = Array.isArray(data[q.k]) ? data[q.k] : [];
+    arr.forEach(function(p,i){
+      h += '<div class="person"><div class="person-top"><span class="lbl">'+esc(itemLabel)+' '+(i+1)+'</span>'+
+           (arr.length>1?'<button class="btn link small" data-rmperson="'+q.k+'" data-idx="'+i+'">Видалити</button>':'')+'</div>';
+      rf.forEach(function(pf){
+        var val = esc(p[pf.k]||''); var pfph = pf.p ? ' placeholder="'+esc(pf.p)+'"' : '';
+        var isArea = (q.t==="people" && pf.k==="gives");
+        if(isArea){
+          h += '<div class="field"><label>'+esc(pf.l)+'</label><textarea data-people="'+q.k+'" data-idx="'+i+'" data-pk="'+pf.k+'"'+pfph+'>'+val+'</textarea></div>';
+        } else {
+          h += '<div class="field"><label>'+esc(pf.l)+'</label><input type="text" data-people="'+q.k+'" data-idx="'+i+'" data-pk="'+pf.k+'" value="'+val+'"'+pfph+' /></div>';
+        }
+      });
+      h += '</div>';
+    });
+    h += '<button class="btn small" data-addperson="'+q.k+'">+ Додати '+esc(addLabel)+'</button>';
+  }
+  return h + '</div>';
+}
+
+function render(){
+  var prog = completion();
+  var html = "";
+  html += '<header class="topbar"><div class="shell"><div class="brand">Заповіт <span class="slash">/</span> для митців</div><div class="sub">'+(step>=0?'<span class="chip">Заповнено '+prog.pct+'%</span>':'дані не передаються')+'</div></div></header>';
+  html += '<main class="main"><div class="shell">';
+
+  if(step === -1){
+    html += '<section class="hero"><h1>Заповіт митця</h1>';
+    html += '<p class="lead">Анкета для авторок і авторів, художниць і художників та інших творчих людей, що допомагає спланувати мистецьку спадщину та сформувати готовий документ PDF.</p>';
+    if(downloadCount!==null){ html += '<p class="dlcount">Завантажень заповіту: <b>'+downloadCount+'</b></p>'; }
+    if(draftInfo){
+      html += '<div class="draft-banner"><span>Знайдено збережену чернетку від '+esc(fmtDate(draftInfo.savedAt))+' ('+prog.pct+'% заповнено).</span><span class="da"><button class="btn small primary" data-go="'+(draftInfo.step>=0?draftInfo.step:0)+'">Продовжити</button><button class="btn small" data-clear="1">Очистити</button></span></div>';
+    }
+
+    if(prog.doneSections>0){
+      html += '<div class="hero-progress"><div class="lbl"><span>Заповнено розділів: <b>'+prog.doneSections+' з '+prog.totalSections+'</b></span><span><b>'+prog.pct+'%</b></span></div><div class="bar"><span style="width:'+prog.pct+'%"></span></div></div>';
+    }
+
+    html += '<ol class="steps-list">';
+    SECTIONS.forEach(function(s,i){
+      var done = sectionDone(s);
+      html += '<li class="'+(done?'done':'')+'" data-go="'+i+'"><span class="idx">'+String(i+1).padStart(2,"0")+'</span><span class="ttl">'+esc(s.title)+'</span><span class="tick'+(done?'':' todo')+'">'+(done?'✓':'○')+'</span></li>';
+    });
+    html += '</ol>';
+    html += '<button class="btn primary" data-go="0">'+(prog.doneSections>0?'Продовжити →':'Почати →')+'</button></section>';
+  } else if(step >= 0 && step < TOTAL){
+    var s = SECTIONS[step];
+    html += '<div class="pbar-wrap"><div class="pbar-top"><span class="cur">Розділ '+(step+1)+' з '+TOTAL+(sectionDone(s)?' · ✓ заповнено':'')+'</span><span>Готовність '+prog.pct+'%</span></div><div class="pbar"><span style="width:'+prog.pct+'%"></span></div></div>';
+    html += '<div class="step-head"><div class="step-kicker">'+esc(s.kicker||"")+'</div><h2>'+annotate(esc(s.title))+'</h2>'+(s.desc?'<p>'+annotate(esc(s.desc))+'</p>':'')+'</div>';
+    s.q.forEach(function(q){ if(isActive(q)) html += fieldHtml(q); });
+    html += '<div class="save-row"><button class="btn small" data-save="1">Зберегти чернетку</button><span class="save-hint">'+(draftInfo?('збережено '+esc(fmtDate(draftInfo.savedAt))+' · зберігається 30 днів'):'зберігається у цьому браузері 30 днів')+'</span></div>';
+    html += '<div class="nav-row"><button class="btn" data-go="'+(step-1)+'">← Назад</button><button class="btn primary" data-go="'+(step+1)+'">'+(step===TOTAL-1?"До перегляду →":"Далі →")+'</button></div>';
+  } else {
+    // перегляд
+    var w = buildWill();
+    html += '<div class="step-head"><div class="step-kicker">Підсумок</div><h2>Перегляд і завантаження</h2><p>Перевірте заповнені відповіді. Готовий документ можна відкрити або завантажити у PDF.</p></div>';
+    html += '<div class="cong">'+(prog.pct>=100?'Анкету заповнено повністю (100%). Чудова робота!':'Заповнено '+prog.pct+'% · '+prog.doneSections+' з '+prog.totalSections+' розділів. Можна завантажувати або повернутися й доповнити.')+'</div>';
+    html += '<div class="callout"><strong>Освітнє застереження.</strong> '+esc(EDU_DISCLAIMER)+'</div>';
+    html += '<div class="review">';
+    SECTIONS.forEach(function(s,si){
+      if(s.feedback) return;
+      var rows = '';
+      s.q.forEach(function(q){
+        if(q.t==="note") return;
+        if(!isActive(q)) return;
+        var v = (q.t==="people") ? formatPeople(data[q.k]) : (q.t==="list") ? formatList(data[q.k], q.fields) : clean(data[q.k]);
+        if(!v) return;
+        rows += '<div class="qa"><div class="q">'+esc(q.l)+'</div><div class="a">'+esc(v)+'</div></div>';
+      });
+      if(rows){
+        html += '<div class="rc"><h3>'+esc(s.title)+' <button class="btn link small" data-go="'+si+'">редагувати</button></h3>'+rows+'</div>';
+      }
+    });
+    html += '</div>';
+    if(!w.blocks.length){ html += '<p class="empty" style="margin-top:16px">Ще немає заповнених відповідей. Поверніться до анкети, щоб додати інформацію.</p>'; }
+    html += '<div class="actions-row"><button class="btn primary" data-pdf="download">↓ Завантажити PDF</button><button class="btn" data-pdf="open">Відкрити для друку</button><button class="btn" data-save="1">Зберегти чернетку</button><button class="btn" data-go="'+(TOTAL-1)+'">← Назад</button></div>';
+    if(draftInfo){ html += '<p class="save-hint" style="margin-top:10px">Чернетку збережено '+esc(fmtDate(draftInfo.savedAt))+' · зберігається у цьому браузері 30 днів · <a href="#" data-clear="1">очистити</a></p>'; }
+  }
+
+  html += '</div></main>';
+  html += '<footer class="foot"><div class="shell">Ваші відповіді обробляються лише у вашому браузері та нікуди не передаються. PDF формується локально. Лічильник завантажень анонімний і не містить ваших даних.</div></footer>';
+  root.innerHTML = html;
+  window.scrollTo(0,0);
+}
+
+/* =========================== Події =========================== */
+root.addEventListener("input", function(e){
+  var el = e.target;
+  if(el.getAttribute && el.getAttribute("data-people")!==null && el.getAttribute("data-people")!==undefined && el.hasAttribute("data-people")){
+    var pk = el.getAttribute("data-people"); var idx = parseInt(el.getAttribute("data-idx"),10); var sub = el.getAttribute("data-pk");
+    if(Array.isArray(data[pk]) && data[pk][idx]){ data[pk][idx][sub] = el.value; }
+    return;
+  }
+  var k = el.getAttribute && el.getAttribute("data-key");
+  if(k && el.type !== "radio"){ data[k] = el.value; autosave(); checkMilestone(); }
+  else if(el.hasAttribute && el.hasAttribute("data-people")){ autosave(); checkMilestone(); }
+});
+root.addEventListener("change", function(e){
+  var k = e.target.getAttribute && e.target.getAttribute("data-key");
+  if(k && e.target.type === "radio"){ data[k] = e.target.value; autosave(); checkMilestone(); render(); }
+});
+root.addEventListener("click", function(e){
+  var t = e.target.closest("[data-go],[data-pdf],[data-addperson],[data-rmperson],[data-save],[data-clear]");
+  if(!t) return;
+  if(t.hasAttribute("data-save")){ e.preventDefault(); saveDraft(true); return; }
+  if(t.hasAttribute("data-clear")){
+    e.preventDefault();
+    clearDraft(); data = buildEmptyData(); step = -1; render(); toast("Чернетку очищено."); return;
+  }
+  if(t.hasAttribute("data-addperson")){
+    var ak = t.getAttribute("data-addperson");
+    if(!Array.isArray(data[ak])) data[ak]=[];
+    data[ak].push(emptyItemFor(findQ(ak))); autosave(); render(); return;
+  }
+  if(t.hasAttribute("data-rmperson")){
+    var rk = t.getAttribute("data-rmperson"); var ri = parseInt(t.getAttribute("data-idx"),10);
+    if(Array.isArray(data[rk]) && data[rk].length>1) data[rk].splice(ri,1);
+    autosave(); render(); return;
+  }
+  if(t.hasAttribute("data-go")){
+    var n = parseInt(t.getAttribute("data-go"),10);
+    step = Math.max(-1, Math.min(TOTAL, n));
+    autosave(); render();
+  } else if(t.getAttribute("data-pdf")==="download"){ downloadPdf(); }
+  else if(t.getAttribute("data-pdf")==="open"){ openPdf(); }
+});
+
+loadDraftOnInit();
+initCounter();
+render();
+</script>
+</body>
+</html>
