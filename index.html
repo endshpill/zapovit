@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Заповіт митця</title>
+<title>Заповіт</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet" />
@@ -62,7 +62,7 @@
   .btn.link{border:none;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
   .btn.link:hover{background:none;color:var(--muted)}
   .btn:disabled{opacity:.35;cursor:not-allowed}
-  .nav-row{display:flex;justify-content:space-between;gap:16px;margin-top:36px;padding-top:22px;border-top:1px solid #000}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:22px;border-top:1px solid #000}
   .review{border-top:1px solid #000}
   .review .rc{border-bottom:1px solid var(--line);padding:16px 0}
   .review .rc h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;color:var(--muted)}
@@ -330,7 +330,7 @@ var SECTIONS = [
   }
 ];
 
-var EDU_DISCLAIMER = "Цей документ створено виключно з освітньою та інформаційною метою. Він не є юридичною консультацією і не замінює її. Перед використанням обов'язково перевірте та погодьте текст із кваліфікованим юристом (адвокатом), а заповіт посвідьте у нотаріуса (ст. 1247 Цивільного кодексу України).";
+var EDU_DISCLAIMER = "Цей документ має виключно освітній та ознайомчий характер і не є юридичною консультацією. Для забезпечення відповідності документа вашим індивідуальним потребам та вимогам чинного законодавства обов'язково зверніться до кваліфікованого юриста або адвоката перед його використанням. Важливо, відповідно до ст. 1247 Цивільного кодексу України для набуття чинності заповіт необхідно посвідчити у нотаріуса.";
 
 /* Підполя для структурованого запису осіб (отримувачів) */
 var PERSON_FIELDS = [
@@ -664,7 +664,7 @@ function render(){
   html += '<main class="main"><div class="shell">';
 
   if(step === -1){
-    html += '<section class="hero"><h1>Заповіт митця</h1>';
+    html += '<section class="hero"><h1>Заповіт</h1>';
     html += '<p class="lead">Анкета для авторок і авторів, художниць і художників та інших творчих людей, що допомагає спланувати мистецьку спадщину та сформувати готовий документ PDF.</p>';
     if(downloadCount!==null){ html += '<p class="dlcount">Завантажень заповіту: <b>'+downloadCount+'</b></p>'; }
     if(draftInfo){
@@ -687,8 +687,8 @@ function render(){
     html += '<div class="pbar-wrap"><div class="pbar-top"><span class="cur">Розділ '+(step+1)+' з '+TOTAL+(sectionDone(s)?' · ✓ заповнено':'')+'</span><span>Готовність '+prog.pct+'%</span></div><div class="pbar"><span style="width:'+prog.pct+'%"></span></div></div>';
     html += '<div class="step-head"><div class="step-kicker">'+esc(s.kicker||"")+'</div><h2>'+annotate(esc(s.title))+'</h2>'+(s.desc?'<p>'+annotate(esc(s.desc))+'</p>':'')+'</div>';
     s.q.forEach(function(q){ if(isActive(q)) html += fieldHtml(q); });
-    html += '<div class="save-row"><button class="btn small" data-save="1">Зберегти чернетку</button><span class="save-hint">'+(draftInfo?('збережено '+esc(fmtDate(draftInfo.savedAt))+' · зберігається 30 днів'):'зберігається у цьому браузері 30 днів')+'</span></div>';
-    html += '<div class="nav-row"><button class="btn" data-go="'+(step-1)+'">← Назад</button><button class="btn primary" data-go="'+(step+1)+'">'+(step===TOTAL-1?"До перегляду →":"Далі →")+'</button></div>';
+    html += '<div class="nav-row"><button class="btn" data-go="'+(step-1)+'">← Назад</button><button class="btn small" data-save="1">Зберегти чернетку</button><button class="btn primary" data-go="'+(step+1)+'">'+(step===TOTAL-1?"До перегляду →":"Далі →")+'</button></div>';
+    html += '<p class="save-hint" style="text-align:center;margin-top:10px">'+(draftInfo?('збережено '+esc(fmtDate(draftInfo.savedAt))+' · зберігається 30 днів'):'зберігається у цьому браузері 30 днів')+'</p>';
   } else {
     // перегляд
     var w = buildWill();
