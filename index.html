@@ -20,7 +20,8 @@
   .shell{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
   .topbar{border-bottom:1px solid #000;padding:18px 0}
   .topbar .shell{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
-  .brand{font-weight:800;letter-spacing:.02em;font-size:15px;text-transform:uppercase}
+  .brand{font-weight:800;letter-spacing:.02em;font-size:15px;text-transform:uppercase;cursor:pointer;user-select:none}
+  .brand:hover{opacity:.7}
   .brand .slash{color:var(--muted);margin:0 8px;font-weight:400}
   .topbar .sub{font-size:12px;color:var(--muted)}
   .main{flex:1;padding:40px 0 80px}
@@ -660,7 +661,7 @@ function fieldHtml(q){
 function render(){
   var prog = completion();
   var html = "";
-  html += '<header class="topbar"><div class="shell"><div class="brand">Заповіт <span class="slash">/</span> для митців</div><div class="sub">'+(step>=0?'<span class="chip">Заповнено '+prog.pct+'%</span>':'дані не передаються')+'</div></div></header>';
+  html += '<header class="topbar"><div class="shell"><div class="brand" data-go="-1" title="На головну">Заповіт <span class="slash">/</span> для митців</div><div class="sub">'+(step>=0?'<span class="chip">Заповнено '+prog.pct+'%</span>':'дані не передаються')+'</div></div></header>';
   html += '<main class="main"><div class="shell">';
 
   if(step === -1){
